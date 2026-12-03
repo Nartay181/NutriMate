@@ -24,4 +24,8 @@ class MealRepository(
         val response = api.getMealById(mealId)
         return response.meals?.firstOrNull()
     }
+    suspend fun getRandomMeal(): MealDto? {
+        val response = api.getRandomMeal()
+        return response.meals?.firstOrNull()
+    }
 }

@@ -24,4 +24,7 @@ interface MealApiService {
     suspend fun getMealById(
         @Query("i") mealId: String
     ): MealSearchResponse
+
+    @GET("random.php")
+    suspend fun getRandomMeal(): MealSearchResponse
 }
