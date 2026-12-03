@@ -10,10 +10,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.nutrimate.app.ui.screens.home.HomeScreen
-import com.nutrimate.app.ui.screens.details.RecipeDetailsScreen
 import com.nutrimate.app.ui.screens.favorites.FavoritesScreen
 import com.nutrimate.app.ui.screens.recipes.RecipesScreen
-import com.nutrimate.app.viewmodel.SharedFavoritesViewModel
 import com.nutrimate.app.ui.screens.profile.ProfileScreen
 import com.nutrimate.app.ui.screens.settings.SettingsScreen
 import com.nutrimate.app.ui.screens.favorites.FavoritesViewModel
@@ -27,7 +25,6 @@ import androidx.compose.ui.Modifier
 @Composable
 fun AppNavGraph(onThemeChanged: (Boolean) -> Unit = {}) {
     val navController = rememberNavController()
-    val favoritesViewModel: SharedFavoritesViewModel = viewModel()
     val roomFavoritesViewModel: FavoritesViewModel = viewModel()
     val savedFavorites by roomFavoritesViewModel.favorites.collectAsState()
     val currentEntry by navController.currentBackStackEntryAsState()
@@ -81,24 +78,6 @@ fun AppNavGraph(onThemeChanged: (Boolean) -> Unit = {}) {
         }
         composable(AppRoutes.PROFILE) { ProfileScreen(favoriteCount = savedFavorites.size, onThemeChanged = onThemeChanged) }
         composable(AppRoutes.SETTINGS) { SettingsScreen(onBack = { navController.popBackStack() }) }
-        composable(
-            route = AppRoutes.RECIPE_DETAILS,
-            arguments = listOf(navArgument("recipeId") { type = NavType.IntType })
-        ) { backStackEntry ->
-            val recipeId = backStackEntry.arguments
-                ?.takeIf { it.containsKey("recipeId") }
-                ?.getInt("recipeId")
-
-            if (recipeId == null || recipeId <= 0) {
-                navController.popBackStack()
-            } else {
-                RecipeDetailsScreen(
-                    recipeId = recipeId,
-                    favoritesViewModel = favoritesViewModel,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-        }
         composable(
             route = AppRoutes.MEAL_DETAILS,
             arguments = listOf(
