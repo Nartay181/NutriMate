@@ -58,7 +58,6 @@ fun RecipeDetailsScreen(
     onBack: () -> Unit,
     detailsViewModel: RecipeDetailsViewModel = viewModel()
 ) {
-    // load the recipe when the screen opens
     LaunchedEffect(recipeId) {
         detailsViewModel.loadRecipe(recipeId)
     }
