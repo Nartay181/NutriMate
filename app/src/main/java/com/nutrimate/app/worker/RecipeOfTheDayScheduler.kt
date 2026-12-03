@@ -8,6 +8,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.ExistingWorkPolicy
 
 object RecipeOfTheDayScheduler {
     private const val WORK_NAME = "recipe_of_the_day"
@@ -31,15 +32,22 @@ object RecipeOfTheDayScheduler {
             )
     }
 
+
     fun runNow(context: Context) {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+
         val request =
             OneTimeWorkRequestBuilder<RecipeOfTheDayWorker>()
-                .setConstraints(
-                    Constraints.Builder()
-                        .setRequiredNetworkType(NetworkType.CONNECTED)
-                        .build()
-                )
+                .setConstraints(constraints)
                 .build()
-        WorkManager.getInstance(context).enqueue(request)
+
+        WorkManager.getInstance(context)
+            .enqueueUniqueWork(
+                "recipe_of_the_day_manual",
+                ExistingWorkPolicy.KEEP,
+                request
+            )
     }
 }
