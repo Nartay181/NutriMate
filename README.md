@@ -1,75 +1,63 @@
 # NutriMate
 
-NutriMate is an Android recipe and nutrition application for browsing local recipes, viewing recipe details, searching and filtering the recipe catalogue, and saving recipes to Favorites.
+NutriMate is an Android recipe discovery app. It loads real meals from TheMealDB, lets users search and filter the catalogue, view details, save Favorites locally, and keep their theme preference after restart.
 
-## Main features
+## Features
 
-- Home screen with feature card, popular recipes, categories, and Favorites shortcut
-- Recipe catalogue with reusable recipe cards
-- Search by recipe name
-- Category filtering
-- Recipe details with ingredients and instructions
-- Navigation argument `recipeId: Int`
-- Add and remove recipes from Favorites
-- Empty states for unmatched searches and empty Favorites
-- Material 3 styling and back navigation
-- Shared bottom navigation across Home, Recipes, Favorites, and Profile
-- Local Profile with editable name, statistics, and theme toggle
-- DataStore-backed theme preference that survives app restarts
-- Retrofit, Coil, and Room dependencies prepared for the API and Favorites modules
-
-## Screens
-
-Home, Recipes, Recipe Details, Favorites, and Profile. Recipe Details intentionally hides the bottom bar and uses a back action for a focused reading experience.
+- Home with a WorkManager-powered Recipe of the Day
+- Recipes catalogue with search, categories, Loading, Error, Retry, and Empty states
+- One reusable Coil-powered API recipe card
+- One details route: `details/{mealId}`
+- Room Favorites with notes, ratings, update, and delete operations
+- DataStore-backed Light/Dark theme preference
+- Material 3 UI with shared bottom navigation
 
 ## Architecture
 
-The application uses Kotlin, Jetpack Compose, MVVM, StateFlow, and Navigation Compose.
-
-Requirements 8/9 extend the data flow with Retrofit for TheMealDB, Room for persistent Favorites, Coil for remote images, Kotlin Coroutines for asynchronous work, and DataStore for the theme preference.
-
 ```text
-MainActivity
-    ↓
-NutriMateTheme
-    ↓
-AppNavGraph
-    ↓
-Compose screens
-    ↓
-ViewModels and StateFlow
-    ↓
-Local RecipeRepository
+Compose screen
+      ↓
+ViewModel + StateFlow
+      ↓
+Repository layer
+    ↙             ↘
+Retrofit API   Room Database
+      ↓
+Coil images
+
+WorkManager → Recipe of the Day → DataStore
+DataStore → ThemeViewModel → Material 3 theme
 ```
 
-Shared recipe data is defined by the `Recipe` model and provided by repositories. Screen UI is separated from screen state and navigation logic. The planned data flow is:
-
-```text
-Compose screen -> ViewModel + StateFlow -> Repository
-                                      ↙          ↘
-                              Retrofit API       Room Favorites
-                                      ↘
-                                      Coil images
-
-DataStore -> ThemeViewModel -> Material 3 theme
-```
+The app follows MVVM. Retrofit and repositories provide API data, Room persists Favorites, DataStore persists user preferences, and WorkManager schedules the daily recipe task with a network constraint.
 
 ## Technologies
 
 - Kotlin
-- Android
-- Jetpack Compose
-- Material 3
-- MVVM
-- StateFlow
+- Jetpack Compose and Material 3
+- MVVM, Coroutines, and StateFlow
 - Navigation Compose
-- Local in-memory data
+- Retrofit + Gson
+- Coil
+- Room + KSP
+- DataStore Preferences
+- WorkManager
 
-## Team
+## Screens
 
-- Nartay Zhaksybay
-- Alisher Dosmukhambet
-- Akzholtay Chamen
+Home, Recipes, Recipe Details, Favorites, Profile, and Settings. Details hides the bottom bar and uses Back navigation for a focused reading experience.
+
+## Team contributions
+
+- Nartay Zhaksybay — app shell, navigation, Home, Settings, DataStore theme, WorkManager integration, and final integration.
+- Alisher Dosmukhambet — TheMealDB API, Retrofit, search/filter states, Coil cards, and Recipe of the Day API work.
+- Akzholtay Chamen — Room Favorites, Details, notes and ratings, and File Storage export/import.
+
+## Requirements 10/11
+
+Recipe of the Day is the advanced WorkManager feature: a unique periodic job runs every 24 hours when a network connection is available, calls TheMealDB `random.php`, and stores the result for Home. Favorites survive restarts through Room, and the selected theme survives through DataStore.
+
+Final presentation screenshots should be placed in `screenshots/` and referenced here after the emulator walkthrough.
 
 ## Run the project
 
@@ -78,7 +66,7 @@ DataStore -> ThemeViewModel -> Material 3 theme
 3. Start an Android emulator or connect a device.
 4. Run the `app` configuration.
 
-The project can also be verified from the terminal:
+Terminal verification:
 
 ```powershell
 .\gradlew.bat test
