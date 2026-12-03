@@ -1,15 +1,8 @@
 package com.nutrimate.app.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons.Filled
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,50 +17,23 @@ import androidx.compose.ui.unit.dp
 fun EmptyState(
     message: String,
     modifier: Modifier = Modifier,
+    title: String? = null,
     actionText: String? = null,
     onAction: (() -> Unit)? = null
-){
+) {
     Column(
-        modifier= modifier
-            .fillMaxSize()
-            .padding(32.dp),
+        modifier = modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
-    ){
-        Icon(
-            imageVector = Filled.FavoriteBorder,
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        if (actionText != null && onAction != null){
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = onAction) {
-                Text(actionText)
-            }
-        }
+    ) {
+        Icon(Icons.Default.FavoriteBorder, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(16.dp))
+        if (title != null) Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (actionText != null && onAction != null) PrimaryButton(actionText, onAction, Modifier.padding(top = 16.dp))
     }
 }
-@Preview(showBackground = true)
-@Composable
-fun EmptyStatePreview() {
-    EmptyState(message = "No favorite recipes yet.\nTap heart icon on a recipe to save it")
-}
 
 @Preview(showBackground = true)
 @Composable
-fun EmptyStateWithActionPreview() {
-    EmptyState(
-        message = "No favorite recipes yet",
-        actionText = "Explore Recipes",
-        onAction = {}
-    )
-}
+fun EmptyStatePreview() { EmptyState(message = "No favorite recipes yet") }

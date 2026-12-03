@@ -4,7 +4,7 @@ NutriMate is an Android recipe and nutrition application for browsing local reci
 
 ## Main features
 
-- Featured recipes on the Home screen
+- Home screen with feature card, popular recipes, categories, and Favorites shortcut
 - Recipe catalogue with reusable recipe cards
 - Search by recipe name
 - Category filtering
@@ -13,10 +13,20 @@ NutriMate is an Android recipe and nutrition application for browsing local reci
 - Add and remove recipes from Favorites
 - Empty states for unmatched searches and empty Favorites
 - Material 3 styling and back navigation
+- Shared bottom navigation across Home, Recipes, Favorites, and Profile
+- Local Profile with editable name, statistics, and theme toggle
+- DataStore-backed theme preference that survives app restarts
+- Retrofit, Coil, and Room dependencies prepared for the API and Favorites modules
+
+## Screens
+
+Home, Recipes, Recipe Details, Favorites, and Profile. Recipe Details intentionally hides the bottom bar and uses a back action for a focused reading experience.
 
 ## Architecture
 
 The application uses Kotlin, Jetpack Compose, MVVM, StateFlow, and Navigation Compose.
+
+Requirements 8/9 extend the data flow with Retrofit for TheMealDB, Room for persistent Favorites, Coil for remote images, Kotlin Coroutines for asynchronous work, and DataStore for the theme preference.
 
 ```text
 MainActivity
@@ -32,7 +42,17 @@ ViewModels and StateFlow
 Local RecipeRepository
 ```
 
-Shared recipe data is defined by the `Recipe` model and provided by the local `RecipeRepository`. Screen UI is separated from screen state and navigation logic.
+Shared recipe data is defined by the `Recipe` model and provided by repositories. Screen UI is separated from screen state and navigation logic. The planned data flow is:
+
+```text
+Compose screen -> ViewModel + StateFlow -> Repository
+                                      ↙          ↘
+                              Retrofit API       Room Favorites
+                                      ↘
+                                      Coil images
+
+DataStore -> ThemeViewModel -> Material 3 theme
+```
 
 ## Technologies
 
