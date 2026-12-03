@@ -30,4 +30,10 @@ interface FavoriteRecipeDao {
     // DELETE by mealId
     @Query("DELETE FROM favorite_recipes WHERE mealId = :mealId")
     suspend fun deleteFavoriteById(mealId: String)
+
+    @Query("SELECT * FROM favorite_recipes ORDER BY savedAt DESC")
+    suspend fun getAllFavoritesOnce(): List<FavoriteRecipeEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFavorites(favorites: List<FavoriteRecipeEntity>)
 }
