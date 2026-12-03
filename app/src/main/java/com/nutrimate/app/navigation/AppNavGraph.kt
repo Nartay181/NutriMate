@@ -1,7 +1,6 @@
 package com.nutrimate.app.navigation
 
 import androidx.compose.runtime.Composable
-import com.nutrimate.app.ui.screens.details.MealDetailsScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -53,8 +52,7 @@ fun AppNavGraph(onThemeChanged: (Boolean) -> Unit = {}) {
                 onOpenFavorites = { navController.navigate(AppRoutes.FAVORITES) },
                 onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
                 onOpenRecipe = { recipeId ->
-                    navController.navigate(AppRoutes.recipeDetails(recipeId))
-                }
+                    navController.navigate(AppRoutes.details(recipeId.toString()))                }
             )
         }
         composable(
@@ -63,16 +61,14 @@ fun AppNavGraph(onThemeChanged: (Boolean) -> Unit = {}) {
         ) { entry ->
             RecipesScreen(
                 onRecipeClick = { mealId ->
-                    navController.navigate(AppRoutes.mealDetails(mealId))
-                },
+                    navController.navigate(AppRoutes.details(mealId))                },
                 onBack = { navController.popBackStack() }
             )
         }
         composable(AppRoutes.FAVORITES) {
             FavoritesScreen(
                 onRecipeClick = { mealId ->
-                    navController.navigate(AppRoutes.mealDetails(mealId))
-                },
+                    navController.navigate(AppRoutes.details(mealId))                },
                 onBack = { navController.popBackStack() },
                 onExploreRecipes = { navController.navigate(AppRoutes.RECIPES) },
                 favoritesViewModel = favoritesViewModel
@@ -82,42 +78,18 @@ fun AppNavGraph(onThemeChanged: (Boolean) -> Unit = {}) {
         composable(AppRoutes.PROFILE) { ProfileScreen(favoriteCount = savedFavorites.size, onThemeChanged = onThemeChanged) }
         composable(AppRoutes.SETTINGS) { SettingsScreen(onBack = { navController.popBackStack() }) }
         composable(
-            route = AppRoutes.RECIPE_DETAILS,
-            arguments = listOf(navArgument("recipeId") { type = NavType.IntType })
-        ) { backStackEntry ->
-            val recipeId = backStackEntry.arguments
-                ?.takeIf { it.containsKey("recipeId") }
-                ?.getInt("recipeId")
-
-            if (recipeId == null || recipeId <= 0) {
-                navController.popBackStack()
-            } else {
-                RecipeDetailsScreen(
-                    recipeId = recipeId,
-                    favoritesViewModel = favoritesViewModel,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-        }
-        composable(
-            route = AppRoutes.MEAL_DETAILS,
-            arguments = listOf(
-                navArgument("mealId") {
-                    type = NavType.StringType
-                }
-            )
+            route = AppRoutes.DETAILS,
+            arguments = listOf(navArgument("mealId") { type = NavType.StringType })
         ) { backStackEntry ->
             val mealId = backStackEntry.arguments?.getString("mealId")
 
             if (mealId.isNullOrBlank()) {
                 navController.popBackStack()
             } else {
-                MealDetailsScreen(
+                RecipeDetailsScreen(
                     mealId = mealId,
-                    onBack = {
-                        navController.popBackStack()
-                    },
-                    favoritesViewModel = favoritesViewModel
+                    favoritesViewModel = favoritesViewModel,
+                    onBack = { navController.popBackStack() }
                 )
             }
         }

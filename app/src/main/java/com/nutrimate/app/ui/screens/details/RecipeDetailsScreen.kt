@@ -52,13 +52,13 @@ import coil3.compose.AsyncImage
 
 @Composable
 fun RecipeDetailsScreen(
-    recipeId: Int,
+    mealId: String,
     favoritesViewModel: FavoritesViewModel,
     onBack: () -> Unit,
     detailsViewModel: RecipeDetailsViewModel = viewModel()
 ) {
-    LaunchedEffect(recipeId) {
-        detailsViewModel.loadRecipe(recipeId)
+    LaunchedEffect(mealId) {
+        detailsViewModel.loadRecipe(mealId)
     }
 
     val uiState by detailsViewModel.uiState.collectAsState()

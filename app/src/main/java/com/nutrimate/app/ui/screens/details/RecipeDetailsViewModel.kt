@@ -25,11 +25,11 @@ class RecipeDetailsViewModel : ViewModel() {
     private val _uiState = MutableStateFlow<RecipeDetailsUiState>(RecipeDetailsUiState.Loading)
     val uiState: StateFlow<RecipeDetailsUiState> = _uiState.asStateFlow()
 
-    private var lastRecipeId: Int? = null
+    private var lastMealId: String? = null
 
-    fun loadRecipe(recipeId: Int) {
-        lastRecipeId = recipeId
-        val localRecipe = RecipeRepository.getRecipeById(recipeId)
+    fun loadRecipe(mealId: String) {
+        lastMealId = mealId
+        val localRecipe = mealId.toIntOrNull()?.let { RecipeRepository.getRecipeById(it) }
         if (localRecipe != null) {
             _uiState.value = RecipeDetailsUiState.Success(localRecipe)
             return
@@ -38,7 +38,7 @@ class RecipeDetailsViewModel : ViewModel() {
         viewModelScope.launch {
             _uiState.value = RecipeDetailsUiState.Loading
             try {
-                val meal = mealRepository.getMealById(recipeId.toString())
+                val meal = mealRepository.getMealById(mealId)
                 _uiState.value = if (meal == null) {
                     RecipeDetailsUiState.Empty
                 } else {
@@ -51,8 +51,7 @@ class RecipeDetailsViewModel : ViewModel() {
             }
         }
     }
-
     fun retry() {
-        lastRecipeId?.let { id -> loadRecipe(id) }
+        lastMealId?.let { id -> loadRecipe(id) }
     }
 }

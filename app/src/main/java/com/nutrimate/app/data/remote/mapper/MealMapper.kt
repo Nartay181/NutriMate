@@ -35,5 +35,6 @@ fun MealDto.toRecipe(): Recipe {
             .lines()
             .map { it.trim() }
             .filter { it.isNotBlank() }
+            .filterNot { it.matches(Regex("(?i)(step\\s*)?\\d{1,2}[.):]?")) }
     )
 }
