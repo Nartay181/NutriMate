@@ -19,16 +19,21 @@ class RecipeOfTheDayWorker(
         return try {
             val meal = mealRepository.getRandomMeal()
 
-            if (meal == null) {
+            if (meal == null ||
+                meal.id.isBlank() ||
+                meal.name.isBlank()
+            ) {
                 Result.failure()
             } else {
                 recipeOfTheDayRepository.saveRecipe(
-                    id = meal.id,
-                    name = meal.name,
-                    imageUrl = meal.thumbnailUrl.orEmpty()
+                    id = meal.id.trim(),
+                    name = meal.name.trim(),
+                    imageUrl = meal.thumbnailUrl.orEmpty().trim()
                 )
+
                 Result.success()
             }
+
         } catch (e: IOException) {
             Result.retry()
         } catch (e: HttpException) {
