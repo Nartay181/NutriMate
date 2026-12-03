@@ -13,7 +13,6 @@ import com.nutrimate.app.ui.screens.home.HomeScreen
 import com.nutrimate.app.ui.screens.details.RecipeDetailsScreen
 import com.nutrimate.app.ui.screens.favorites.FavoritesScreen
 import com.nutrimate.app.ui.screens.recipes.RecipesScreen
-import com.nutrimate.app.viewmodel.SharedFavoritesViewModel
 import com.nutrimate.app.ui.screens.profile.ProfileScreen
 import com.nutrimate.app.ui.screens.settings.SettingsScreen
 import com.nutrimate.app.ui.screens.favorites.FavoritesViewModel
@@ -27,9 +26,8 @@ import androidx.compose.ui.Modifier
 @Composable
 fun AppNavGraph(onThemeChanged: (Boolean) -> Unit = {}) {
     val navController = rememberNavController()
-    val favoritesViewModel: SharedFavoritesViewModel = viewModel()
-    val roomFavoritesViewModel: FavoritesViewModel = viewModel()
-    val savedFavorites by roomFavoritesViewModel.favorites.collectAsState()
+    val favoritesViewModel: FavoritesViewModel = viewModel()
+    val savedFavorites by favoritesViewModel.favorites.collectAsState()
     val currentEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentEntry?.destination?.route
     val showBottomBar = currentRoute in listOf(AppRoutes.HOME, AppRoutes.RECIPES, AppRoutes.RECIPES_WITH_CATEGORY, AppRoutes.FAVORITES, AppRoutes.PROFILE)
@@ -76,9 +74,11 @@ fun AppNavGraph(onThemeChanged: (Boolean) -> Unit = {}) {
                     navController.navigate(AppRoutes.mealDetails(mealId))
                 },
                 onBack = { navController.popBackStack() },
-                onExploreRecipes = {navController.navigate(AppRoutes.RECIPES)}
+                onExploreRecipes = { navController.navigate(AppRoutes.RECIPES) },
+                favoritesViewModel = favoritesViewModel
             )
         }
+
         composable(AppRoutes.PROFILE) { ProfileScreen(favoriteCount = savedFavorites.size, onThemeChanged = onThemeChanged) }
         composable(AppRoutes.SETTINGS) { SettingsScreen(onBack = { navController.popBackStack() }) }
         composable(
@@ -116,7 +116,8 @@ fun AppNavGraph(onThemeChanged: (Boolean) -> Unit = {}) {
                     mealId = mealId,
                     onBack = {
                         navController.popBackStack()
-                    }
+                    },
+                    favoritesViewModel = favoritesViewModel
                 )
             }
         }

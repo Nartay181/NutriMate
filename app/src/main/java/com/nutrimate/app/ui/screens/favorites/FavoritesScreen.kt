@@ -15,6 +15,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nutrimate.app.data.local.FavoriteRecipeEntity
 import com.nutrimate.app.ui.components.EmptyState
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,9 +31,45 @@ fun FavoritesScreen(
     favoritesViewModel: FavoritesViewModel = viewModel()
 ) {
     val favorites by favoritesViewModel.favorites.collectAsStateWithLifecycle()
-    Scaffold(topBar = {
-        TopAppBar(title = { Text("Your favorites") }, navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } })
-    }) { padding ->
+    val fileMessage by favoritesViewModel.fileMessage.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) favoritesViewModel.exportFavorites(uri)
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) favoritesViewModel.importFavorites(uri)
+    }
+    LaunchedEffect(fileMessage) {
+        fileMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            favoritesViewModel.clearFileMessage()
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Your favorites") },
+                navigationIcon = {
+                    IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                },
+                actions = {
+                    TextButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) {
+                        Text("Import")
+                    }
+                    TextButton(onClick = { exportLauncher.launch("nutrimate_favorites.json") }) {
+                        Text("Export")
+                    }
+                }
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
         if (favorites.isEmpty()) {
             EmptyState("Recipes you want to cook again", title = "Your favorites are empty", actionText = "Explore recipes", onAction = onExploreRecipes, modifier = Modifier.padding(padding))
         } else {

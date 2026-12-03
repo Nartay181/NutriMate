@@ -33,7 +33,7 @@ import com.nutrimate.app.ui.components.FavoriteButton
 import com.nutrimate.app.ui.components.IngredientItem
 import com.nutrimate.app.ui.components.InstructionStep
 import com.nutrimate.app.ui.components.getRecipeImage
-import com.nutrimate.app.viewmodel.SharedFavoritesViewModel
+import com.nutrimate.app.ui.screens.favorites.FavoritesViewModel
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -53,7 +53,7 @@ import coil3.compose.AsyncImage
 @Composable
 fun RecipeDetailsScreen(
     recipeId: Int,
-    favoritesViewModel: SharedFavoritesViewModel,
+    favoritesViewModel: FavoritesViewModel,
     onBack: () -> Unit,
     detailsViewModel: RecipeDetailsViewModel = viewModel()
 ) {

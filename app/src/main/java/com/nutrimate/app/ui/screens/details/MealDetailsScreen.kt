@@ -15,24 +15,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.nutrimate.app.data.remote.dto.getIngredients
-import com.nutrimate.app.data.local.AppDatabase
-import com.nutrimate.app.data.repository.FavoritesRepository
 import com.nutrimate.app.data.remote.mapper.toRecipe
-import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.launch
+import com.nutrimate.app.ui.screens.favorites.FavoritesViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MealDetailsScreen(
     mealId: String,
     onBack: () -> Unit,
-    detailsViewModel: MealDetailsViewModel = viewModel()
+    detailsViewModel: MealDetailsViewModel = viewModel(),
+    favoritesViewModel: FavoritesViewModel = viewModel()
 ) {
     val uiState by detailsViewModel.uiState.collectAsState()
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val favoritesRepository = remember { FavoritesRepository(AppDatabase.getDatabase(context).favoriteRecipeDao()) }
-    val favorites by favoritesRepository.favorites.collectAsState(initial = emptyList())
+    val favoriteIds by favoritesViewModel.favoriteIds.collectAsState()
 
     LaunchedEffect(mealId) {
         detailsViewModel.loadMeal(mealId)
@@ -121,13 +116,11 @@ fun MealDetailsScreen(
                             style = MaterialTheme.typography.bodyLarge
                         )
 
-                        val saved = favorites.any { it.mealId == meal.id }
-                        Button(onClick = {
-                            scope.launch {
-                                if (saved) favoritesRepository.removeFavorite(meal.id)
-                                else favoritesRepository.addFavorite(meal.toRecipe())
-                            }
-                        }, modifier = Modifier.fillMaxWidth()) {
+                        val saved = meal.id in favoriteIds
+                        Button(
+                            onClick = { favoritesViewModel.toggleFavorite(meal.toRecipe()) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Text(if (saved) "Remove from Favorites" else "Save to Favorites")
                         }
                     }

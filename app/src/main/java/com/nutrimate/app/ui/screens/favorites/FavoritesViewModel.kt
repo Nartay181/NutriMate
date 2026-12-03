@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.IOException
+import com.nutrimate.app.data.model.Recipe
+import kotlinx.coroutines.flow.map
 
 class FavoritesViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -29,6 +31,27 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = emptyList()
     )
+
+    // READ: only ids, to quickly check that "is this recipe saved"
+    val favoriteIds: StateFlow<Set<String>> = repository.favorites
+        .map { list -> list.map { it.mealId }.toSet() }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptySet()
+        )
+
+    // CREATE / DELETE
+    fun toggleFavorite(recipe: Recipe) {
+        val mealId = recipe.id.toString()
+        viewModelScope.launch {
+            if (mealId in favoriteIds.value) {
+                repository.removeFavorite(mealId)
+            } else {
+                repository.addFavorite(recipe)
+            }
+        }
+    }
     // UPDATE
     fun updateFavorite(favorite: FavoriteRecipeEntity, note: String, rating: Int) {
         viewModelScope.launch { repository.updateFavorite(favorite, note, rating) }
