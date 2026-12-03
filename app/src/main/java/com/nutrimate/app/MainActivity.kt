@@ -20,6 +20,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         RecipeOfTheDayScheduler.schedule(this)
+        RecipeOfTheDayScheduler.refreshNow(this)
         setContent {
             val themeViewModel: ThemeViewModel = viewModel()
             val darkTheme by themeViewModel.darkTheme.collectAsStateWithLifecycle()
