@@ -1,27 +1,19 @@
 package com.nutrimate.app.ui.screens.home
 
-import androidx.lifecycle.ViewModel
-import com.nutrimate.app.data.repository.RecipeRepository
+import androidx.lifecycle.viewModelScope
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import com.nutrimate.app.data.repository.RecipeOfDayRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class HomeViewModel : ViewModel() {
+class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(HomeUiState())
 
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    init {
-        loadFeaturedRecipes()
-    }
-
-    private fun loadFeaturedRecipes() {
-        _uiState.update { currentState ->
-            currentState.copy(
-                featuredRecipes = RecipeRepository.recipes.take(3),
-                isLoading = false
-            )
-        }
-    }
+    init { viewModelScope.launch { RecipeOfDayRepository(application).recipeOfDay.collect { recipe -> _uiState.update { it.copy(recipeOfDay = recipe, isLoading = false) } } } }
 }

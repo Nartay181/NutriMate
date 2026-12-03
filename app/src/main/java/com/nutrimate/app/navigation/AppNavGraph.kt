@@ -54,8 +54,8 @@ fun AppNavGraph(onThemeChanged: (Boolean) -> Unit = {}) {
                 onOpenRecipes = { category -> navController.navigate(AppRoutes.recipes(category ?: "All")) },
                 onOpenFavorites = { navController.navigate(AppRoutes.FAVORITES) },
                 onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
-                onOpenRecipe = { recipeId ->
-                    navController.navigate(AppRoutes.recipeDetails(recipeId))
+                onOpenMeal = { mealId ->
+                    navController.navigate(AppRoutes.mealDetails(mealId))
                 }
             )
         }

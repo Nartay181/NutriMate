@@ -1,9 +1,9 @@
 package com.nutrimate.app.ui.screens.home
 
-import com.nutrimate.app.data.model.Recipe
+import com.nutrimate.app.data.repository.RecipeOfDay
 
 data class HomeUiState(
     val welcomeMessage: String = "Good morning, Alex",
-    val featuredRecipes: List<Recipe> = emptyList(),
+    val recipeOfDay: RecipeOfDay? = null,
     val isLoading: Boolean = false
 )

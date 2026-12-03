@@ -13,11 +13,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nutrimate.app.navigation.AppNavGraph
 import com.nutrimate.app.ui.theme.NutriMateTheme
 import com.nutrimate.app.ui.screens.settings.ThemeViewModel
+import com.nutrimate.app.worker.RecipeOfTheDayScheduler
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        RecipeOfTheDayScheduler.schedule(this)
         setContent {
             val themeViewModel: ThemeViewModel = viewModel()
             val darkTheme by themeViewModel.darkTheme.collectAsStateWithLifecycle()
