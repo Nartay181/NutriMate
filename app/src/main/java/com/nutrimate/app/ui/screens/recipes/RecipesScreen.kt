@@ -30,7 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nutrimate.app.ui.components.MealCard
+import com.nutrimate.app.ui.components.RecipeCard
 import com.nutrimate.app.ui.theme.NutriMateTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -109,7 +109,7 @@ fun RecipesScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(state.meals) {meal ->
-                        MealCard(
+                    RecipeCard(
                             meal = meal,
                             selectedCategory = selectedCategory,
                             onClick = {

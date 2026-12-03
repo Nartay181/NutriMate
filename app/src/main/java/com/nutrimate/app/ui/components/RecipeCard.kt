@@ -16,9 +16,9 @@ import coil3.compose.AsyncImage
 import com.nutrimate.app.data.remote.dto.MealDto
 
 @Composable
-fun MealCard(
+fun RecipeCard(
     meal: MealDto,
-    onClick:() -> Unit,
+    onClick: () -> Unit,
     selectedCategory: String = "All",
     modifier: Modifier = Modifier
 ) {
@@ -35,24 +35,18 @@ fun MealCard(
                     .fillMaxWidth()
                     .height(180.dp)
             )
-
             Text(
                 text = meal.name,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
-
             Text(
                 text = meal.category
-                    ?: selectedCategory.takeIf { it != "All"}
+                    ?: selectedCategory.takeIf { it != "All" }
                     ?: "Unknown category",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(
-                    start = 12.dp,
-                    end = 12.dp,
-                    bottom = 12.dp
-                )
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
             )
         }
     }

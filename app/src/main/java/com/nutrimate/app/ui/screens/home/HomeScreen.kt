@@ -13,8 +13,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nutrimate.app.ui.components.PrimaryButton
-import com.nutrimate.app.ui.components.MealCard
+import com.nutrimate.app.ui.components.RecipeCard
 import com.nutrimate.app.ui.components.SectionTitle
+import com.nutrimate.app.data.remote.dto.MealDto
 
 @Composable
 fun HomeScreen(onOpenRecipes: (String?) -> Unit, onOpenFavorites: () -> Unit, onOpenSettings: () -> Unit = {}, onOpenMeal: (String) -> Unit, viewModel: HomeViewModel = viewModel()) {
@@ -35,7 +36,18 @@ fun HomeScreen(onOpenRecipes: (String?) -> Unit, onOpenFavorites: () -> Unit, on
         }
         Row(Modifier.fillMaxWidth().padding(top = 28.dp), horizontalArrangement = Arrangement.SpaceBetween) { SectionTitle("Discover something new"); TextButton({ onOpenRecipes(null) }) { Text("View all") } }
         state.recipeOfDay?.let { recipe ->
-            MealCard(meal = com.nutrimate.app.data.remote.dto.MealDto(id = recipe.mealId, name = recipe.name, thumbnailUrl = recipe.imageUrl, category = recipe.category, area = null, instructions = null), onClick = { onOpenMeal(recipe.mealId) }, modifier = Modifier.padding(vertical = 8.dp))
+            RecipeCard(
+                meal = MealDto(
+                    id = recipe.mealId,
+                    name = recipe.name,
+                    thumbnailUrl = recipe.imageUrl,
+                    category = recipe.category,
+                    area = null,
+                    instructions = null
+                ),
+                onClick = { onOpenMeal(recipe.mealId) },
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
         } ?: Text("Your recipe of the day will appear here after the first sync.", Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionTitle("Browse categories", Modifier.padding(top = 20.dp, bottom = 12.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(listOf("Breakfast", "Chicken", "Vegetarian", "Dessert")) { label -> AssistChip(onClick = { onOpenRecipes(label) }, label = { Text(label) }) } }
