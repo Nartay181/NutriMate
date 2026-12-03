@@ -90,8 +90,8 @@ fun RecipeDetailsScreen(
             val recipe = state.recipe
             RecipeDetailsContent(
                 recipe = recipe,
-                isFavorite = recipe.id in favoriteIds,
-                onFavoriteClick = { favoritesViewModel.toggleFavorite(recipe.id) },
+                isFavorite = recipe.id.toString() in favoriteIds,
+                onFavoriteClick = { favoritesViewModel.toggleFavorite(recipe) },
                 onBackClick = onBack
             )
         }
